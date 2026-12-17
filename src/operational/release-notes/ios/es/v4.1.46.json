@@ -1,0 +1,7 @@
+{
+  "version": "4.1.46",
+  "platform": "ios",
+  "language": "es",
+  "name": "DJConnect iOS 4.1.46",
+  "body": "- Exporta tu perfil y tu historial de Ask DJ en un único archivo ZIP desde los ajustes.\n\n- Abre los ajustes para actualizar tus preferencias de Music DNA.\n\n- Al abrir un momento DJ compartido, verás el banner de DJConnect y un botón para cerrar debajo de la tarjeta.\n\n- En el iPad, la tarjeta de Track Insight tiene el mismo ancho que la de Descubrir. El botón de análisis es más compacto."
+}

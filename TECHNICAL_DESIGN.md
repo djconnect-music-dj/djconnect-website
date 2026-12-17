@@ -67,6 +67,15 @@ governed deployment run identity before reading its receipt.
 `wwwroot/build.json` is ephemeral/ignored and generated anew with commit,
 source_dirty, VERSION, languages and pages; it is always included in output.
 
+The release workflow runs from protected Website main and can publish a previously qualified
+artifact without rebuilding it. It reads the active production pointer and
+checksum-bound approval from an immutable snapshot of protected Core main.
+It requires the Core approval commit to map to a merged pull request with
+the trusted high-risk Owner Authorization status and successful owner run.
+Publication repeats that check and compares the live Pages deployment with
+the approved rollback identity immediately before uploading. The deployment
+receipt and live smoke carry the same approval commit and manifest digest.
+
 Deployment still uploads only the checksum-verified artifact under `site`.
 A sparse checkout supplies only the immutable readback helper, not public source.
 Pinned Wrangler4.151.2 receives --commit-hash explicitly. The helper GETs the

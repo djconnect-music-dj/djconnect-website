@@ -23,7 +23,11 @@ test('archive and originals never enter publication; unrelated operational sourc
   const currentPath=archivedPath.slice(archiveRoot.length+1);
   if(!migratedReleaseFunctions.has(currentPath))assert.deepEqual(await readFile(currentPath),await readFile(archivedPath));
  }
- for(const p of await walk('src/operational/release-notes')){const rel=p.replace('src/operational/','');assert.deepEqual(await readFile('dist/wwwroot/'+rel),await readFile(archiveRoot+'/wwwroot/'+rel));}
+ const archivedNotesRoot = archiveRoot + '/wwwroot/';
+ for (const archivedNote of await walk(archivedNotesRoot + 'release-notes')) {
+  const relativePath = archivedNote.slice(archivedNotesRoot.length);
+  assert.deepEqual(await readFile('dist/wwwroot/' + relativePath), await readFile(archivedNote));
+ }
 });
 test('brand master matches exact owner approved bytes',async()=>{assert.equal(createHash('sha256').update(await readFile('src/assets/brand/approved-master.png')).digest('hex'),'f05fcdf4602d9c63add7799469c64060a8f13e5efa66ad6c7b762fb8273ec89f');});
 test('canonical imported brand variants match pinned producer manifest',async()=>{
@@ -32,4 +36,19 @@ test('canonical imported brand variants match pinned producer manifest',async()=
   const bytes=await readFile('src/assets/brand/'+name);assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.files['assets/djconnect/brand-v2/'+name].sha256);
  }
  const html=await read('wwwroot/index.html');assert.ok(html.includes('/assets/brand/wordmark-compact-dark.png'));assert.ok(html.includes('/assets/brand/mark-32.png'));assert.ok(!html.includes('approved-master.png'));
+});
+
+test('Apple 4.1.46 release notes publish every app locale and the English fallback', async () => {
+ for (const platform of ['ios', 'macos']) {
+  const base = `dist/wwwroot/release-notes/${platform}`;
+  for (const language of languages) {
+   const note = JSON.parse(await read(`${base}/${language}/v4.1.46.json`));
+   assert.equal(note.version, '4.1.46');
+   assert.equal(note.platform, platform);
+   assert.equal(note.language, language);
+   assert.match(note.name, /4\.1\.46$/);
+   assert.ok(note.body.trim());
+  }
+  assert.equal(await read(`${base}/v4.1.46.json`), await read(`${base}/en/v4.1.46.json`));
+ }
 });
